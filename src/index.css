@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-tedx-ink antialiased;
+  }
+
+  /* Leave room for the fixed navbar when jumping between sections. */
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+
+  ::selection {
+    background-color: #e62b1e;
+    color: #ffffff;
+  }
+
+  /* Subtle, light scrollbar to match the theme. */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f3f3f5;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 9999px;
+    border: 2px solid #f3f3f5;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5B7CFA;
+  }
+}
+
+@layer components {
+  /* Horizontal page gutter used by every section. */
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-tedx-red;
+  }
+
+  .section-title {
+    @apply text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl;
+  }
+
+  .section-copy {
+    @apply mt-5 max-w-2xl text-base leading-relaxed text-tedx-muted sm:text-lg;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-tedx-red px-6 py-3 text-sm font-bold text-white shadow-glow transition-all duration-300 hover:-translate-y-0.5 hover:bg-tedx-red-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-tedx-red focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-black/20 px-6 py-3 text-sm font-bold text-tedx-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-fr-blue-light hover:bg-black/[0.04] hover:text-fr-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-fr-blue-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-black/10 bg-white;
+  }
+
+  /* Thin French-blue rule used as a secondary accent under headings. */
+  .accent-rule {
+    @apply mt-6 block h-px w-16 bg-fr-blue/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
