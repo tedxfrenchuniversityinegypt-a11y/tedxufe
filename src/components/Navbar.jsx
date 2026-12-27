@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { navLinks } from '../data/site'
 import Logo from './ui/Logo'
-import { easeOut } from '../lib/motion'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -16,15 +14,25 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close the menu with Escape on keyboard / desktop previews.
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
-        scrolled || menuOpen
-          ? 'border-black/10 bg-white/90 backdrop-blur-xl'
-          : 'border-transparent bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || menuOpen ? 'border-black/10 bg-white/95' : 'border-transparent bg-white/70'
       }`}
     >
-      <nav className="container-x flex h-20 items-center justify-between gap-6">
+      <nav className="container-x flex h-20 items-center justify-between gap-4">
         {/* White badge logo with the full French University in Egypt name */}
         <Logo />
 
@@ -48,52 +56,47 @@ export default function Navbar() {
           </a>
         </div>
 
-        {/* Mobile hamburger */}
+        {/* Mobile hamburger — always tappable, no animation dependency */}
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-black/10 bg-black/[0.04] text-tedx-ink md:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black/10 bg-white text-tedx-ink md:hidden"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMenuOpen((value) => !value)}
         >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
-      {/* Mobile menu panel */}
-      <AnimatePresence initial={false}>
-        {menuOpen && (
-          <motion.div
-            key="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: easeOut }}
-            className="overflow-hidden border-t border-black/10 bg-white/95 backdrop-blur-xl md:hidden"
-          >
-            <div className="container-x flex flex-col gap-1 py-5">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-2 py-3 text-base font-semibold text-black/80 transition-colors hover:bg-black/[0.04] hover:text-fr-blue"
-                >
-                  {link.label}
-                </a>
-              ))}
+      {/* Mobile menu panel — plain conditional render for reliable mobile behaviour */}
+      {menuOpen && (
+        <div
+          id="mobile-menu"
+          className="border-t border-black/10 bg-white shadow-lg md:hidden"
+        >
+          <div className="container-x flex flex-col gap-1 py-4">
+            {navLinks.map((link) => (
               <a
-                href="#upcoming"
-                onClick={() => setMenuOpen(false)}
-                className="btn-primary mt-3 w-full"
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+                className="rounded-lg px-2 py-3 text-base font-semibold text-black/80 active:bg-black/[0.06]"
               >
-                Stay Tuned
-                <ArrowUpRight size={16} />
+                {link.label}
               </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+            <a
+              href="#upcoming"
+              onClick={closeMenu}
+              className="btn-primary mt-3 w-full"
+            >
+              Stay Tuned
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </div>
+      )}
     </header>
   )
 }
